@@ -103,13 +103,15 @@
 
     .level-pill {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px 10px;
       background: #ffffff;
       border: 1.5px solid var(--card-border);
       border-radius: 16px;
       padding: 6px 12px;
       box-shadow: 0 3px 10px rgba(207, 156, 182, 0.12);
+      max-width: 100%;
     }
 
     .lv-badge {
@@ -413,14 +415,20 @@
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: pan-y;
     }
 
     .room-world {
       position: relative;
-      width: 150%;
+      width: max(150%, 1080px);
       height: 100%;
-      transform: translateX(-16.6667%);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.45s ease;
+      transform: translateX(0px);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), background 0.45s ease;
+      will-change: transform;
+    }
+
+    .room-world.dragging {
+      transition: background 0.45s ease;
     }
 
     .room-world.scene-day {
@@ -483,7 +491,7 @@
     /* 房间装饰 */
     .room-window {
       position: absolute;
-      left: 10%;
+      left: 13%;
       top: 32px;
       width: 112px;
       height: 88px;
@@ -502,7 +510,7 @@
     .curtain.left { left: 0; border-right: 2px solid #e892b0; }
     .curtain.right { right: 0; border-left: 2px solid #e892b0; }
 
-    .potted-plant { position: absolute; left: 8%; bottom: 120px; width: 42px; height: 54px; z-index: 2; pointer-events: none; }
+    .potted-plant { position: absolute; left: 9.5%; bottom: 120px; width: 42px; height: 54px; z-index: 2; pointer-events: none; }
     .plant-leaf { position: absolute; width: 20px; height: 28px; background: #77c697; border: 2px solid #539b70; border-radius: 50% 50% 0 50%; top: 0; }
     .plant-leaf.l1 { left: 2px; transform: rotate(-22deg); }
     .plant-leaf.l2 { right: 2px; border-radius: 50% 50% 50% 0; transform: rotate(22deg); }
@@ -737,6 +745,10 @@
       gap: 28px;
       z-index: 6;
       pointer-events: auto;
+    }
+
+    .farm-plots-row:hover {
+      z-index: 20;
     }
 
     /* 绘本风垄沟土地（表面无任何文字，悬停才浮现操作） */
@@ -1199,10 +1211,10 @@
       filter: drop-shadow(0 8px 12px rgba(96, 67, 79, 0.22));
     }
 
-    .shop-juese { left: 3%; }
-    .shop-seeds { left: 22%; }
-    .shop-potato { left: 64%; }
-    .shop-yorozuya { right: 2%; }
+    .shop-juese { left: 2.5%; }
+    .shop-seeds { left: 21%; }
+    .shop-potato { left: 63.5%; }
+    .shop-yorozuya { right: 2.5%; }
 
     .shop-float-title {
       font-size: 13px;
@@ -1228,13 +1240,14 @@
     /* 云朵神偶遇漂浮精灵 */
     .cloud-deity-btn {
       position: absolute;
-      top: 44px;
+      top: 10px;
       left: 34%;
+      transform: translateX(-50%);
       border: none;
       background: transparent;
       cursor: pointer;
       pointer-events: auto;
-      z-index: 8;
+      z-index: 12;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -1245,8 +1258,8 @@
     .cloud-deity-btn.visible { display: flex; }
 
     @keyframes cloudFloat {
-      from { transform: translateY(0) scale(1); }
-      to { transform: translateY(-9px) scale(1.05); }
+      from { transform: translateX(-50%) translateY(0) scale(1); }
+      to { transform: translateX(-50%) translateY(-7px) scale(1.04); }
     }
 
     .cloud-deity-tag {
@@ -2033,41 +2046,46 @@
         background: #ffffff;
       }
 
+      /* 手机端关闭土地上方的悬浮小条，改为点击土地弹出大弹窗，彻底杜绝和气泡重叠或被裁切 */
+      .plot-hover-menu {
+        display: none !important;
+      }
+
       /* 给舞台和桌宠对话气泡留足上方空间 */
       .room-viewport {
-        height: 320px;
+        height: 326px;
       }
 
       .pet-actor {
-        bottom: 20px;
+        bottom: 18px;
       }
 
       .pet {
-        width: 164px;
-        height: 164px;
+        width: 160px;
+        height: 160px;
       }
 
       .pet-svg {
-        width: 164px;
-        height: 164px;
+        width: 160px;
+        height: 160px;
       }
 
       .head-touch-zone {
         left: 16px;
         top: 6px;
-        width: 132px;
-        height: 110px;
+        width: 128px;
+        height: 108px;
       }
 
       .date-partner {
-        width: 154px;
-        height: 154px;
+        width: 150px;
+        height: 150px;
       }
 
       .speech-bubble {
-        bottom: 174px;
-        min-width: 140px;
-        max-width: min(82vw, 260px);
+        bottom: 170px;
+        min-width: 132px;
+        max-width: min(76vw, 244px);
         font-size: 12px;
         line-height: 1.45;
         padding: 6px 11px;
@@ -2075,7 +2093,7 @@
       }
 
       .cloud-deity-btn {
-        top: 22px;
+        top: 8px;
       }
     }
 
@@ -2169,6 +2187,10 @@
 
           <div class="mood-summary">
             <div class="mood-summary-row">
+              <span>当前金币 Coins</span>
+              <span class="coin-pill" id="statusCoinText">🪙 30</span>
+            </div>
+            <div class="mood-summary-row">
               <span>当前情绪 / 朝向</span>
               <span class="mood-pill" id="emotionText">开心 · 正面</span>
             </div>
@@ -2228,10 +2250,11 @@
         <div class="stage-card">
           <div class="stage-hud" id="stageHud">
             <div class="stage-hud-left">
-              <div class="stage-hint" id="stageHint">✋ 摸头(+2好感) · 点击地板走动 · 最右边有门去小镇</div>
+              <div class="stage-hint" id="stageHint">✋ 摸头(+2好感) · 左右拖动画面看全屋 · 门去田地和小镇</div>
               <div class="town-badge" id="townBadge">🌸 园艺山小镇 · 中心花园喷泉广场</div>
             </div>
             <div class="camera-controls">
+              <span class="coin-pill" id="stageCoinText" title="当前金币（已开启离线自动保存）">🪙 金币 30</span>
               <button type="button" class="cam-btn" id="camLeftBtn">◀ 左</button>
               <button type="button" class="cam-btn" id="camCenterBtn">● 中</button>
               <button type="button" class="cam-btn" id="camRightBtn">右 ▶</button>
@@ -2775,7 +2798,8 @@
         cloudsCrafted: 0,
         datePartner: null,
         petXPercent: 50,
-        cameraOffsetPercent: -16.6667,
+        cameraShiftPx: 0,
+        cameraProgress: 0.5,
         look: {
           head: "head_01",
           eye: "eye_01",
@@ -2800,6 +2824,7 @@
 
       const IDB_NAME = "mochi_pet_offline_db";
       const IDB_STORE = "saves";
+      const COIN_BACKUP_KEY = "mochi_pet_coins_backup_v3";
       const LEGACY_KEYS = ["mochi_pet_capstone_save_v2", "mochi_pet_capstone_save_v1"];
       let localSaveTime = 0;
 
@@ -2826,7 +2851,7 @@
       function applySaveData(parsed) {
         if (!parsed || typeof parsed !== "object") return false;
         if (typeof parsed.affection === "number") state.affection = parsed.affection;
-        if (typeof parsed.coins === "number") state.coins = parsed.coins;
+        if (typeof parsed.coins === "number" && Number.isFinite(parsed.coins)) state.coins = Math.max(0, Math.floor(parsed.coins));
         if (typeof parsed.happiness === "number") state.happiness = parsed.happiness;
         if (typeof parsed.energy === "number") state.energy = parsed.energy;
         if (typeof parsed.xp === "number") state.xp = parsed.xp;
@@ -2908,6 +2933,7 @@
       }
 
       function loadSave() {
+        let loadedCoins = false;
         try {
           let raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) {
@@ -2917,9 +2943,24 @@
             }
           }
           if (raw) {
-            applySaveData(JSON.parse(raw));
+            const parsed = JSON.parse(raw);
+            applySaveData(parsed);
+            if (typeof parsed.coins === "number" && Number.isFinite(parsed.coins)) {
+              loadedCoins = true;
+            }
           }
         } catch (e) {}
+        if (!loadedCoins) {
+          try {
+            const coinRaw = localStorage.getItem(COIN_BACKUP_KEY);
+            if (coinRaw) {
+              const coinParsed = JSON.parse(coinRaw);
+              if (typeof coinParsed.coins === "number" && Number.isFinite(coinParsed.coins)) {
+                state.coins = Math.max(0, Math.floor(coinParsed.coins));
+              }
+            }
+          } catch (e) {}
+        }
       }
 
       function restoreFromIndexedDbIfNeeded() {
@@ -2940,10 +2981,12 @@
       }
 
       function persistSave() {
+        state.coins = Math.max(0, Math.floor(Number(state.coins) || 0));
         const payload = buildSavePayload();
         localSaveTime = payload.savedAt;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          localStorage.setItem(COIN_BACKUP_KEY, JSON.stringify({ coins: state.coins, savedAt: payload.savedAt }));
         } catch (e) {}
         writeIndexedDb(payload);
         const t = new Date(payload.savedAt).toTimeString().slice(0, 5);
@@ -2986,6 +3029,7 @@
         dateHoverMenu: document.getElementById("dateHoverMenu"),
         petActor: document.getElementById("petActor"),
         petHead: document.getElementById("petHead"),
+        roomViewport: document.getElementById("roomViewport"),
         roomWorld: document.getElementById("roomWorld"),
         stageHint: document.getElementById("stageHint"),
         townBadge: document.getElementById("townBadge"),
@@ -3025,6 +3069,8 @@
         xpText: document.getElementById("xpText"),
         xpFill: document.getElementById("xpFill"),
         coinText: document.getElementById("coinText"),
+        stageCoinText: document.getElementById("stageCoinText"),
+        statusCoinText: document.getElementById("statusCoinText"),
         customToggleBtn: document.getElementById("customToggleBtn"),
         customizerPanel: document.getElementById("customizerPanel"),
         customTabs: document.getElementById("customTabs"),
@@ -3587,7 +3633,10 @@
         els.levelText.textContent = "Lv. " + state.level;
         els.xpText.textContent = state.xp + " / 100 XP";
         els.xpFill.style.width = state.xp + "%";
-        els.coinText.textContent = "🪙 " + state.coins;
+        state.coins = Math.max(0, Math.floor(Number(state.coins) || 0));
+        if (els.coinText) els.coinText.textContent = "🪙 " + state.coins;
+        if (els.stageCoinText) els.stageCoinText.textContent = "🪙 金币 " + state.coins;
+        if (els.statusCoinText) els.statusCoinText.textContent = "🪙 " + state.coins;
       }
 
       function renderFoodGrid() {
@@ -3665,14 +3714,37 @@
         return { added: false, left: 0 };
       }
 
-      function setCameraPercent(worldOffsetPercent) {
-        const clamped = clamp(worldOffsetPercent, -33.3333, 0);
-        state.cameraOffsetPercent = clamped;
-        els.roomWorld.style.transform = "translateX(" + clamped + "%)";
+      let suppressNextStageClick = false;
+
+      function getCameraMetrics() {
+        const vw = els.roomViewport ? els.roomViewport.clientWidth : 600;
+        const ww = els.roomWorld ? els.roomWorld.offsetWidth : 1080;
+        return { vw: vw, ww: ww, maxShift: Math.max(0, ww - vw) };
+      }
+
+      function setCameraShiftPx(shiftPx) {
+        const m = getCameraMetrics();
+        const clamped = clamp(shiftPx, 0, m.maxShift);
+        state.cameraShiftPx = clamped;
+        state.cameraProgress = m.maxShift > 0 ? (clamped / m.maxShift) : 0.5;
+        els.roomWorld.style.transform = "translateX(" + (-Math.round(clamped)) + "px)";
+      }
+
+      function setCameraProgress(progress) {
+        const m = getCameraMetrics();
+        setCameraShiftPx(clamp(progress, 0, 1) * m.maxShift);
+      }
+
+      function stepCamera(direction) {
+        const m = getCameraMetrics();
+        const step = Math.max(220, m.vw * 0.72);
+        setCameraShiftPx(state.cameraShiftPx + direction * step);
       }
 
       function panCameraToPet(targetXPercent) {
-        setCameraPercent(-(targetXPercent - 33.3333) * (1 / 1.5));
+        const m = getCameraMetrics();
+        const petPx = (targetXPercent / 100) * m.ww;
+        setCameraShiftPx(petPx - m.vw / 2);
       }
 
       function walkToFloorX(targetPercent, clickClientX, clickClientY) {
@@ -4093,7 +4165,7 @@
         els.petActor.style.transition = "none";
         state.petXPercent = 50;
         els.petActor.style.left = "50%";
-        setCameraPercent(-16.6667);
+        setCameraProgress(0.5);
 
         els.skyLookBtn.style.display = target === "town" ? "inline-block" : "none";
         els.workGameBtn.style.display = target === "town" ? "inline-block" : "none";
@@ -4367,6 +4439,20 @@
             }
             els.shopItemList.appendChild(fRow);
           }
+
+          const uRow = document.createElement("div");
+          uRow.className = "shop-item-row";
+          uRow.innerHTML = '<div class="shop-item-info"><span class="shop-item-name">⛏ 铲除当前作物</span><span class="shop-item-tag">清空第 ' + (idx + 1) + ' 块田，改种其他种子</span></div><button type="button" class="mini-link-btn" style="color:#c24256;border-color:#f0b3be;background:#fff0f2;">铲除</button>';
+          uRow.querySelector("button").addEventListener("click", () => {
+            state.farmPlots[idx] = null;
+            persistSave();
+            renderFarmPlots();
+            els.shopModalBackdrop.classList.remove("open");
+            playSoftPop();
+            setBubble("已铲除第 " + (idx + 1) + " 块田的「" + seed.name + "」，土地恢复空闲啦！");
+            showToast("已铲除，变回空土地");
+          });
+          els.shopItemList.appendChild(uRow);
         }
 
         els.shopModalBackdrop.classList.add("open");
@@ -4603,7 +4689,10 @@
       }
 
       function spawnCloudDeity() {
-        const leftPct = 22 + Math.floor(Math.random() * 52);
+        const m = getCameraMetrics();
+        const visibleCenterPx = state.cameraShiftPx + m.vw / 2;
+        const centerPct = m.ww > 0 ? (visibleCenterPx / m.ww) * 100 : 50;
+        const leftPct = clamp(Math.round(centerPct + (Math.random() * 14 - 7)), 18, 82);
         els.cloudDeityBtn.style.left = leftPct + "%";
         els.cloudDeityBtn.classList.add("visible");
         setBubble("✨ 哇！天上飘来一位守护小镇的云朵神，快点 ta 领取祝福云片！");
@@ -4947,6 +5036,7 @@
       els.skyLookBtn.addEventListener("click", () => { spawnCloudDeity(); });
 
       els.townLayer.addEventListener("click", (e) => {
+        if (suppressNextStageClick) return;
         const shopBtn = e.target.closest(".town-shop");
         if (!shopBtn) return;
         e.stopPropagation();
@@ -4967,14 +5057,15 @@
 
       // 其他事件绑定
       els.floorHitarea.addEventListener("click", (e) => {
+        if (suppressNextStageClick) return;
         const worldRect = els.roomWorld.getBoundingClientRect();
         const clickPercent = ((e.clientX - worldRect.left) / worldRect.width) * 100;
         walkToFloorX(clickPercent, e.clientX, e.clientY);
       });
 
-      els.camLeftBtn.addEventListener("click", () => { setCameraPercent(0); playSoftPop(); });
-      els.camCenterBtn.addEventListener("click", () => { setCameraPercent(-16.6667); playSoftPop(); });
-      els.camRightBtn.addEventListener("click", () => { setCameraPercent(-33.3333); playSoftPop(); });
+      els.camLeftBtn.addEventListener("click", () => { stepCamera(-1); playSoftPop(); });
+      els.camCenterBtn.addEventListener("click", () => { setCameraProgress(0.5); playSoftPop(); });
+      els.camRightBtn.addEventListener("click", () => { stepCamera(1); playSoftPop(); });
 
       els.actionBar.addEventListener("click", (e) => {
         const btn = e.target.closest(".action-btn");
@@ -5060,7 +5151,7 @@
         persistSave();
         els.petActor.style.left = "50%";
         setFacing("front");
-        setCameraPercent(-16.6667);
+        setCameraProgress(0.5);
         renderPetSvg();
         renderCustomizerGrid();
         renderStats();
@@ -5213,16 +5304,76 @@
         els.saveManagerBtn.addEventListener("click", openSaveManagerModal);
       }
 
-      // 手机触屏点击田地/约会宝贝时切换悬浮菜单显示
+      // 点击田地：直接打开独立大弹窗（手机端彻底避免和气泡重叠，电脑端也保留悬停快捷操作）
       els.farmPlotsRow.addEventListener("click", (e) => {
+        if (suppressNextStageClick) return;
         if (e.target.closest("[data-plot-act]")) return;
         const plotEl = e.target.closest(".farm-plot");
         if (!plotEl) return;
         e.stopPropagation();
-        const wasOpen = plotEl.classList.contains("touch-open");
-        els.farmPlotsRow.querySelectorAll(".farm-plot.touch-open").forEach((el) => el.classList.remove("touch-open"));
-        if (!wasOpen) plotEl.classList.add("touch-open");
+        const idx = Array.from(els.farmPlotsRow.children).indexOf(plotEl);
+        if (idx >= 0) {
+          openPlotModal(idx);
+        }
       });
+
+      // 支持单指/鼠标横向拖动场景视角，手机浏览全场景更顺手
+      (function initStageDragPan() {
+        if (!els.roomViewport) return;
+        let pointerDown = false;
+        let dragging = false;
+        let activeId = null;
+        let startX = 0;
+        let startY = 0;
+        let startShift = 0;
+
+        els.roomViewport.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.target.closest("#petHead") || e.target.closest(".date-hover-menu") || e.target.closest(".plot-hover-menu")) return;
+          pointerDown = true;
+          dragging = false;
+          activeId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          startShift = state.cameraShiftPx;
+        });
+
+        els.roomViewport.addEventListener("pointermove", (e) => {
+          if (!pointerDown || e.pointerId !== activeId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!dragging) {
+            if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+              dragging = true;
+              els.roomWorld.classList.add("dragging");
+            } else if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+              pointerDown = false;
+              activeId = null;
+              return;
+            }
+          }
+          if (dragging) {
+            setCameraShiftPx(startShift - dx);
+          }
+        });
+
+        function endDrag(e) {
+          if (!pointerDown) return;
+          if (e && activeId !== null && e.pointerId !== activeId) return;
+          if (dragging) {
+            suppressNextStageClick = true;
+            setTimeout(() => { suppressNextStageClick = false; }, 120);
+          }
+          pointerDown = false;
+          dragging = false;
+          activeId = null;
+          els.roomWorld.classList.remove("dragging");
+        }
+
+        els.roomViewport.addEventListener("pointerup", endDrag);
+        els.roomViewport.addEventListener("pointercancel", endDrag);
+        window.addEventListener("resize", () => setCameraProgress(state.cameraProgress));
+      })();
 
       if (els.datePartner) {
         els.datePartner.addEventListener("click", (e) => {
@@ -5257,6 +5408,8 @@
       renderStats();
       renderFoodGrid();
       renderFarmPlots();
+      setCameraProgress(0.5);
+      requestAnimationFrame(() => setCameraProgress(0.5));
       updateWallClock();
       setInterval(() => { renderStats(); renderFoodGrid(); if (state.location === 'farm') renderFarmPlots(); }, 1000);
       setInterval(updateWallClock, 30000);
